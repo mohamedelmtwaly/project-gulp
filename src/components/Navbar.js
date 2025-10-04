@@ -4,15 +4,13 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import cookies from "js-cookie";
 import i18next from 'i18next';
-import { useCart } from '../context/CartContext';
+import ThemeToggle from './ThemeToggle';
 
 const Navbar = () => {
     const { t } = useTranslation();
     const location = useLocation();
     const [showMobileMenu, setShowMobileMenu] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
-    const { items } = useCart();
-    const cartCount = items.reduce((s, i) => s + (i.qty || 0), 0);
 
     const currentLanguageCode = cookies.get('i18next')
     const [language, setLanguage] = useState(currentLanguageCode);
@@ -35,26 +33,16 @@ const Navbar = () => {
         window.location.reload();
     };
 
-    // Determine if we're on checkout page for simplified navbar
-    const isCheckoutPage = location.pathname === '/checkout';
-    const isHomePage = location.pathname === '/';
-    
-    // Navigation links based on page
+    // Navigation links
     const getNavigationLinks = () => {
-        if (isCheckoutPage) {
-            return [
-                { href: '/', label: isRTL ? 'الرئيسية' : 'Home', path: '/' },
-                { href: '/shop', label: isRTL ? 'المتجر' : 'Shop', path: '/shop' },
-                { href: '/contact', label: isRTL ? 'اتصل بنا' : 'Contact', path: '/contact' }
-            ];
-        }
-        return [
+        const links = [
             { href: '/', label: isRTL ? 'الرئيسية' : 'Home', path: '/' },
             { href: '/shop', label: isRTL ? 'المتجر' : 'Shop', path: '/shop' },
-            { href: '/cart', label: isRTL ? 'السلة' : 'Cart', path: '/cart' },
             { href: '/about', label: isRTL ? 'من نحن' : 'About', path: '/about' },
-            { href: '/contact', label: isRTL ? 'اتصل بنا' : 'Contact', path: '/contact' }
+            { href: '/contact', label: isRTL ? 'اتصل بنا' : 'Contact', path: '/contact' },
+            { href: '/login', label: isRTL ? 'تسجيل الدخول' : 'Login', path: '/login' }
         ];
+        return links;
     };
 
     return (
@@ -63,21 +51,21 @@ const Navbar = () => {
                 ? 'bg-white shadow-lg border-b border-gray-200' 
                 : 'bg-white/95 backdrop-blur-lg shadow-md'
         }`}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-20">
+            <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
+                <div className="flex items-center justify-between h-16 sm:h-18 md:h-20">
                     
                     {/* Logo Section */}
-                    <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                    <div className={`flex items-center gap-2 sm:gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
                         <img 
-                            className="w-12 h-8 object-contain rounded-lg" 
+                            className="w-10 h-7 sm:w-12 sm:h-8 object-contain rounded-lg" 
                             src={fujieLogo} 
                             alt="FUJIE Logo" 
                         />
                         <div className={`${isRTL ? 'text-right' : 'text-left'}`}>
-                            <h1 className={`text-xl font-bold ${isScrolled ? 'text-gray-900' : 'text-gray-900'} ${isRTL ? 'font-cairo' : ''}`}>
+                            <h1 className={`text-lg sm:text-xl font-bold ${isScrolled ? 'text-gray-900' : 'text-gray-900'} ${isRTL ? 'font-cairo' : ''}`}>
                                 {t('App_Name')}
                             </h1>
-                            <p className={`text-xs ${isScrolled ? 'text-gray-600' : 'text-gray-600'} ${isRTL ? 'font-cairo' : ''}`}>
+                            <p className={`text-xs hidden sm:block ${isScrolled ? 'text-gray-600' : 'text-gray-600'} ${isRTL ? 'font-cairo' : ''}`}>
                                 {isRTL ? 'حلول المصاعد المتطورة' : 'Premium Elevator Solutions'}
                             </p>
                         </div>
@@ -103,76 +91,52 @@ const Navbar = () => {
                         </div>
                     </div>
 
-                    {/* Right Section - Language, Cart, CTA */}
-                    <div className={`flex items-center gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                    {/* Right Section - Language, CTA, Mobile Menu */}
+                    <div className={`flex items-center gap-2 sm:gap-3 md:gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
                         
                         {/* Language Switcher */}
                         <button
                             onClick={() => changeLanguage(language === 'en' ? 'ar' : 'en')}
-                            className="px-3 py-2 text-xs font-medium rounded-lg border border-gray-300 text-gray-700 hover:border-brandRed hover:text-brandRed hover:bg-brandRed/5 transition-all duration-300"
+                            className="px-2 py-1.5 sm:px-3 sm:py-2 text-xs font-medium rounded-lg border border-gray-300 text-gray-700 hover:border-brandRed hover:text-brandRed hover:bg-brandRed/5 transition-all duration-300"
                         >
                             {language === 'en' ? 'ع' : 'EN'}
                         </button>
 
-                        {/* Cart - Enhanced with better styling */}
-                        {!isCheckoutPage && (
-                            <a 
-                                href="/cart" 
-                                className={`relative p-3 rounded-xl transition-all duration-300 group ${
-                                    location.pathname === '/cart'
-                                        ? 'bg-brandRed/10 text-brandRed'
-                                        : 'text-gray-700 hover:text-brandRed hover:bg-brandRed/5'
-                                }`}
-                            >
-                                <svg className="w-6 h-6 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5M7 13v6a2 2 0 002 2h6a2 2 0 002-2v-6" />
-                                </svg>
-                                {cartCount > 0 && (
-                                    <span className="absolute -top-1 -right-1 w-6 h-6 bg-brandRed text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse shadow-lg">
-                                        {cartCount}
-                                    </span>
-                                )}
-                            </a>
-                        )}
+                        {/* Theme Toggle - Hidden on mobile */}
+                        <div className="hidden sm:block">
+                            <ThemeToggle className="mx-1" />
+                        </div>
 
-                        {/* CTA Button - Enhanced with page-specific logic */}
-                        {!isCheckoutPage && (
-                            <button
-                                onClick={() => {
-                                    if (location.pathname === '/cart') {
-                                        window.location.href = '/checkout';
-                                    } else if (location.pathname === '/shop') {
-                                        window.open('https://wa.me/2001201029395', '_blank');
-                                    } else {
-                                        window.location.href = '/shop';
-                                    }
-                                }}
-                                className={`hidden md:inline-flex items-center px-6 py-2.5 text-sm font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg ${
-                                    location.pathname === '/cart'
-                                        ? 'bg-brandBlue hover:bg-blue-700 text-white hover:shadow-xl'
-                                        : location.pathname === '/shop'
-                                            ? 'bg-brandRed hover:bg-red-600 text-white hover:shadow-xl'
-                                            : 'bg-brandRed hover:bg-red-600 text-white hover:shadow-xl'
-                                } ${isRTL ? 'font-cairo' : ''}`}
-                            >
-                                {location.pathname === '/cart' 
-                                    ? (isRTL ? 'إتمام الشراء' : 'Checkout')
-                                    : location.pathname === '/shop'
-                                        ? (isRTL ? 'احصل على عرض سعر' : 'Get Quote')
-                                        : (isRTL ? 'تسوق الآن' : 'Shop Now')
+
+                        {/* CTA Button - Responsive */}
+                        <button
+                            onClick={() => {
+                                if (location.pathname === '/shop') {
+                                    window.open('https://wa.me/966549561015', '_blank');
+                                } else {
+                                    window.location.href = '/shop';
                                 }
-                            </button>
-                        )}
+                            }}
+                            className={`hidden sm:inline-flex items-center px-3 py-2 sm:px-4 sm:py-2.5 md:px-6 md:py-2.5 text-xs sm:text-sm font-semibold rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md sm:shadow-lg ${
+                                location.pathname === '/shop'
+                                    ? 'bg-brandRed hover:bg-red-600 text-white hover:shadow-xl'
+                                    : 'bg-brandRed hover:bg-red-600 text-white hover:shadow-xl'
+                            } ${isRTL ? 'font-cairo' : ''}`}
+                        >
+                            <span className="hidden md:inline">
+                                {location.pathname === '/shop'
+                                    ? (isRTL ? 'احصل على عرض سعر' : 'Get Quote')
+                                    : (isRTL ? 'تسوق الآن' : 'Shop Now')
+                                }
+                            </span>
+                            <span className="md:hidden">
+                                {location.pathname === '/shop'
+                                    ? (isRTL ? 'عرض سعر' : 'Quote')
+                                    : (isRTL ? 'تسوق' : 'Shop')
+                                }
+                            </span>
+                        </button>
 
-                        {/* Checkout page - Contact CTA */}
-                        {isCheckoutPage && (
-                            <button
-                                onClick={() => window.open('https://wa.me/2001201029395', '_blank')}
-                                className={`hidden md:inline-flex items-center px-6 py-2.5 text-sm font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg bg-brandRed hover:bg-red-600 text-white hover:shadow-xl ${isRTL ? 'font-cairo' : ''}`}
-                            >
-                                {isRTL ? 'مساعدة' : 'Help'}
-                            </button>
-                        )}
 
                         {/* Mobile Menu Button */}
                         <button
@@ -198,7 +162,7 @@ const Navbar = () => {
                     : 'max-h-0 opacity-0 overflow-hidden'
             }`}>
                 <div className="bg-white shadow-lg border-t border-gray-200">
-                    <div className="px-4 py-6 space-y-4">
+                    <div className="px-3 sm:px-4 py-4 sm:py-6 space-y-4">
                         
                         {/* Mobile Navigation Links */}
                         <div className="space-y-3">
@@ -217,55 +181,38 @@ const Navbar = () => {
                                 </a>
                             ))}
                             
-                            {/* Mobile Cart Link - only show if not checkout page */}
-                            {!isCheckoutPage && (
-                                <a 
-                                    href="/cart" 
-                                    className={`flex items-center justify-between px-4 py-3 text-base font-semibold rounded-lg transition-all duration-300 ${
-                                        location.pathname === '/cart' 
-                                            ? 'bg-brandRed/10 text-brandRed' 
-                                            : 'text-gray-700 hover:bg-brandRed/5 hover:text-brandRed'
-                                    } ${isRTL ? 'font-cairo text-right flex-row-reverse' : ''}`}
-                                    onClick={() => setShowMobileMenu(false)}
-                                >
-                                    <span>{isRTL ? 'السلة' : 'Cart'}</span>
-                                    {cartCount > 0 && (
-                                        <span className="w-6 h-6 bg-brandRed text-white text-xs font-bold rounded-full flex items-center justify-center">
-                                            {cartCount}
-                                        </span>
-                                    )}
-                                </a>
-                            )}
+                        </div>
+
+                        {/* Mobile Theme Toggle & Language */}
+                        <div className="pt-4 border-t border-gray-200 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <span className="text-sm font-medium text-gray-700">Theme:</span>
+                                <ThemeToggle />
+                            </div>
+                            <button
+                                onClick={() => changeLanguage(language === 'en' ? 'ar' : 'en')}
+                                className="px-3 py-2 text-xs font-medium rounded-lg border border-gray-300 text-gray-700 hover:border-brandRed hover:text-brandRed hover:bg-brandRed/5 transition-all duration-300"
+                            >
+                                {language === 'en' ? 'ع' : 'EN'}
+                            </button>
                         </div>
 
                         {/* Mobile CTA Button */}
-                        <div className="pt-4 border-t border-gray-200">
+                        <div className="pt-4">
                             <button
                                 onClick={() => {
-                                    if (location.pathname === '/cart') {
-                                        window.location.href = '/checkout';
-                                    } else if (location.pathname === '/shop') {
-                                        window.open('https://wa.me/2001201029395', '_blank');
-                                    } else if (isCheckoutPage) {
-                                        window.open('https://wa.me/2001201029395', '_blank');
+                                    if (location.pathname === '/shop') {
+                                        window.open('https://wa.me/966549561015', '_blank');
                                     } else {
                                         window.location.href = '/shop';
                                     }
                                     setShowMobileMenu(false);
                                 }}
-                                className={`w-full px-6 py-3 text-white text-base font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg ${
-                                    location.pathname === '/cart'
-                                        ? 'bg-brandBlue hover:bg-blue-700'
-                                        : 'bg-brandRed hover:bg-red-600'
-                                } ${isRTL ? 'font-cairo' : ''}`}
+                                className={`w-full px-6 py-3 text-white text-base font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg bg-brandRed hover:bg-red-600 ${isRTL ? 'font-cairo' : ''}`}
                             >
-                                {location.pathname === '/cart' 
-                                    ? (isRTL ? 'إتمام الشراء' : 'Checkout')
-                                    : location.pathname === '/shop'
-                                        ? (isRTL ? 'احصل على عرض سعر' : 'Get Quote')
-                                        : isCheckoutPage
-                                            ? (isRTL ? 'مساعدة' : 'Help')
-                                            : (isRTL ? 'تسوق الآن' : 'Shop Now')
+                                {location.pathname === '/shop'
+                                    ? (isRTL ? 'احصل على عرض سعر' : 'Get Quote')
+                                    : (isRTL ? 'تسوق الآن' : 'Shop Now')
                                 }
                             </button>
                         </div>

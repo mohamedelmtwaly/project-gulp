@@ -82,8 +82,8 @@ const LetsTalk = () => {
                                     ),
                                     titleEN: "Call Us",
                                     titleAR: "اتصل بنا",
-                                    valueEN: "+966 53 422 3238",
-                                    valueAR: "+966 53 422 3238"
+                                    valueEN: "+966 54 956 1015",
+                                    valueAR: "+966 54 956 1015"
                                 },
                                 {
                                     icon: (
@@ -93,8 +93,8 @@ const LetsTalk = () => {
                                     ),
                                     titleEN: "Email Us",
                                     titleAR: "راسلنا",
-                                    valueEN: "info@quaddimensions.com",
-                                    valueAR: "info@quaddimensions.com"
+                                    valueEN: "info@fujifd-ksa.com",
+                                    valueAR: "info@fujifd-ksa.com"
                                 },
                                 {
                                     icon: (
